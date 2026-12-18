@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мастерок</title>
+<meta name="description" content="Мастера по ремонту, доска заявок, онлайн-запись и калькулятор сметы">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#home" aria-label="Мастерок — на главную">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 22 L20 7 L27 14 L12 29 Z" fill="var(--tape)"/><path d="M20 7 L26 1" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/><path d="M12 29 L8 33" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/></svg>
+      <b>Мастерок</b>
+    </a>
+    <p class="tag">Мастера по ремонту, заявки, онлайн-запись и смета за минуту — по всему Кыргызстану: 7 областей, 40 районов, 33 города</p>
+  </div>
+  <div class="ruler" aria-hidden="true"></div>
+</header>
+
+<nav class="tabs" aria-label="Разделы">
+  <div class="wrap" id="nav">
+    <a href="#home">Главная</a>
+    <a href="#catalog">Каталог мастеров</a>
+    <a href="#board">Доска заявок</a>
+    <a href="#booking">Онлайн-запись</a>
+    <a href="#calc">Калькулятор</a>
+    <a href="#pricing">Тарифы</a>
+    <a href="#admin" id="navAdmin" hidden>Кабинет владельца</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <div class="hero-main">
+      <span class="label">Сервис для ремонта</span>
+      <h1>Найдите мастера, посчитайте ремонт и <mark>запишитесь</mark> в одном месте</h1>
+      <p class="muted">Клиенты бесплатно размещают заявки и записываются к мастерам. Мастера платят за подписку и продвижение анкеты — так сервис зарабатывает и растёт вместе с базой.</p>
+      <div class="toolbar">
+        <a class="btn tape" href="#calc">Рассчитать ремонт</a>
+        <a class="btn ghost" href="#board">Разместить заявку</a>
+      </div>
+    </div>
+    <div class="tiles">
+      <a class="tile" href="#catalog"><span class="n">каталог</span><b>Мастера</b><span>Сантехники, электрики, плиточники, отделка — с рейтингом и ценами</span></a>
+      <a class="tile" href="#board"><span class="n">доска</span><b>Заявки</b><span>Опишите задачу и бюджет, мастера позвонят сами</span></a>
+      <a class="tile" href="#booking"><span class="n">запись</span><b>Онлайн-запись</b><span>Свободные окна мастера на 7 дней вперёд</span></a>
+      <a class="tile" href="#calc"><span class="n">смета</span><b>Калькулятор</b><span>Стоимость работ и материалов по площади, м²</span></a>
+    </div>
+  </div>
+  <div class="head"><h2>Сейчас в каталоге</h2><a href="#catalog">Все мастера</a></div>
+  <div class="grid" id="homeMasters"></div>
+</section>
+
+<!-- CATALOG -->
+<section class="view" id="v-catalog" hidden>
+  <div class="head">
+    <div><h2>Каталог мастеров</h2><p class="muted">Анкеты с тарифом «Про» и «Бизнес» показываются выше и отмечены значком.</p></div>
+  </div>
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="Имя, район или услуга">
+    <select id="regF" aria-label="Область"></select>
+    <select id="sort" aria-label="Сортировка">
+      <option value="top">Сначала продвигаемые</option>
+      <option value="rating">По рейтингу</option>
+      <option value="price">Сначала дешевле</option>
+    </select>
+  </div>
+  <div class="chips" id="catChips"></div>
+  <div class="grid" id="masters"></div>
+  <p class="note">Анкеты в каталоге — примеры для демонстрации. Замените их реальными мастерами из заявок в разделе «Тарифы → Стать мастером».</p>
+</section>
+
+<!-- BOARD -->
+<section class="view" id="v-board" hidden>
+  <div class="head">
+    <div><h2>Доска заявок</h2><p class="muted">Клиент описывает задачу, мастера откликаются по телефону. Размещение бесплатно, выделение — 150 сом.</p></div>
+  </div>
+  <div class="board">
+    <div class="jobs">
+      <div class="toolbar"><select id="jobReg" aria-label="Область"></select></div>
+      <div class="chips" id="jobChips"></div>
+      <div id="jobsStatus" class="note" hidden></div>
+      <div class="jobs" id="jobs"></div>
+      <div id="exWrap" class="jobs" hidden>
+        <span class="label">Примеры объявлений — исчезнут, когда появятся настоящие</span>
+        <div class="jobs" id="exJobs"></div>
+      </div>
+    </div>
+    <form class="panel" id="jobForm" novalidate>
+      <h3 style="font-family:var(--f-display);font-size:18px">Новая заявка</h3>
+      <label class="field"><span>Что нужно сделать</span><input id="jTitle" maxlength="80" placeholder="Заменить смеситель на кухне" required></label>
+      <div class="row">
+        <label class="field"><span>Категория</span><select id="jCat"></select></label>
+        <label class="field"><span>Область</span><select id="jReg"></select></label>
+      </div>
+      <label class="field"><span>Город или район</span><select id="jDist"></select></label>
+      <label class="field"><span>Подробности</span><textarea id="jDesc" maxlength="600" placeholder="Что сломалось, есть ли материалы, когда удобно"></textarea></label>
+      <div class="row">
+        <label class="field"><span>Бюджет, сом</span><input id="jBudget" type="number" min="0" step="100" placeholder="2000"></label>
+        <label class="field"><span>Телефон</span><input id="jPhone" type="tel" placeholder="+996 555 12 34 56" required></label>
+      </div>
+      <label class="check"><input type="checkbox" id="jHl"><span>Выделить объявление и закрепить выше — <b class="mono">150 сом</b>, оплата после модерации</span></label>
+      <div id="jMsg" class="msg" hidden></div>
+      <button class="btn" id="jSubmit" type="submit">Опубликовать заявку</button>
+    </form>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section class="view" id="v-booking" hidden>
+  <div class="head">
+    <div><h2>Онлайн-запись к мастеру</h2><p class="muted">Выберите мастера, день и время. Занятое время закрывается сразу для всех посетителей.</p></div>
+  </div>
+  <div class="book">
+    <div class="card" style="gap:20px">
+      <div class="step"><span class="label">Шаг 1 · <b>мастер</b></span><select id="bMaster"></select><p class="muted" id="bMasterInfo" style="font-size:13px"></p></div>
+      <div class="step"><span class="label">Шаг 2 · <b>день</b></span><div class="days" id="days"></div></div>
+      <div class="step"><span class="label">Шаг 3 · <b>время</b></span><div class="slots" id="slots"></div><p class="muted" id="slotNote" style="font-size:13px"></p></div>
+    </div>
+    <form class="card" id="bookForm" novalidate style="gap:14px">
+      <span class="label">Шаг 4 · <b style="color:var(--ink)">контакты</b></span>
+      <p id="bSummary" class="note">Выберите день и время слева.</p>
+      <div class="row">
+        <label class="field"><span>Имя</span><input id="bName" maxlength="60" required></label>
+        <label class="field"><span>Телефон</span><input id="bPhone" type="tel" placeholder="+996 …" required></label>
+      </div>
+      <label class="field"><span>Адрес</span><input id="bAddr" maxlength="120" placeholder="мкр. Джал, дом 12, кв. 40"></label>
+      <label class="field"><span>Задача</span><textarea id="bTask" maxlength="400" placeholder="Коротко, что нужно сделать"></textarea></label>
+      <div id="bMsg" class="msg" hidden></div>
+      <button class="btn tape" id="bSubmit" type="submit" disabled>Записаться</button>
+      <div class="mine" id="mineWrap" hidden><span class="label">Мои записи</span><ul id="mine"></ul></div>
+    </form>
+  </div>
+</section>
+
+<!-- CALC -->
+<section class="view" id="v-calc" hidden>
+  <div class="head">
+    <div><h2>Калькулятор ремонта</h2><p class="muted">Ориентировочные цены мастеров по Бишкеку, в регионах обычно немного ниже. Точную стоимость назовёт мастер после замера.</p></div>
+  </div>
+  <div class="calc">
+    <div class="card" style="gap:18px">
+      <div class="row">
+        <label class="field"><span>Площадь пола, м²</span><input id="cArea" type="number" min="1" max="500" step="0.5" value="18"></label>
+        <label class="field"><span>Высота потолка, м</span><input id="cH" type="number" min="2" max="5" step="0.05" value="2.7"></label>
+      </div>
+      <div class="field"><span>Класс материалов</span>
+        <div class="seg" id="cClass" role="group" aria-label="Класс материалов">
+          <button type="button" data-v="eco">Эконом</button>
+          <button type="button" data-v="std" aria-pressed="true">Стандарт</button>
+          <button type="button" data-v="prem">Премиум</button>
+        </div>
+      </div>
+      <div class="works" id="works"></div>
+    </div>
+    <div class="estimate" aria-live="polite">
+      <span class="label">Итого, работа и материалы</span>
+      <div class="total" id="cTotal">—</div>
+      <div class="kv" style="font-size:14px">
+        <dt style="color:inherit;opacity:.7">Работа</dt><dd class="mono" id="cWork">—</dd>
+        <dt style="color:inherit;opacity:.7">Материалы</dt><dd class="mono" id="cMat">—</dd>
+        <dt style="color:inherit;opacity:.7">Срок</dt><dd class="mono" id="cDays">—</dd>
+      </div>
+      <div class="tbl"><table class="lines" id="cLines"></table></div>
+      <button class="btn tape" type="button" id="cToBoard">Разместить заявку с этой сметой</button>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="view" id="v-pricing" hidden>
+  <div class="head"><div><h2>Тарифы для мастеров</h2><p class="muted">Основной доход сервиса — подписка мастеров и платное продвижение. Клиентам всё бесплатно.</p></div></div>
+  <div class="plans">
+    <div class="plan"><span class="label">Старт</span><div class="cost">0 <small>сом / мес</small></div>
+      <ul><li>Анкета в каталоге</li><li>3 отклика на заявки в месяц</li><li>Отзывы клиентов</li></ul></div>
+    <div class="plan feat"><span class="label">Про · популярный</span><div class="cost">790 <small>сом / мес</small></div>
+      <ul><li>Безлимитные отклики</li><li>Онлайн-запись с расписанием</li><li>Значок «Про», выше в каталоге</li><li>Уведомления о новых заявках</li></ul></div>
+    <div class="plan"><span class="label">Бизнес</span><div class="cost">1 990 <small>сом / мес</small></div>
+      <ul><li>Всё из «Про»</li><li>Бригада до 5 мастеров</li><li>Закрепление в топе категории</li><li>Статистика просмотров</li></ul></div>
+  </div>
+  <div class="split">
+    <div style="display:grid;gap:12px">
+      <h3 style="font-family:var(--f-display);font-size:18px">Разовые услуги</h3>
+      <div class="tbl"><table class="fees">
+        <thead><tr><th>Услуга</th><th>Кто платит</th><th>Цена</th></tr></thead>
+        <tbody>
+          <tr><td>Размещение заявки</td><td>Клиент</td><td>0 сом</td></tr>
+          <tr><td>Выделение заявки цветом</td><td>Клиент</td><td>150 сом</td></tr>
+          <tr><td>Поднятие заявки наверх</td><td>Клиент</td><td>90 сом</td></tr>
+          <tr><td>Анкета в топе на 7 дней</td><td>Мастер</td><td>490 сом</td></tr>
+          <tr><td>Проверка документов</td><td>Мастер</td><td>300 сом</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <form class="card" id="appForm" novalidate style="gap:14px">
+      <h3 style="font-family:var(--f-display);font-size:18px">Стать мастером</h3>
+      <div class="row">
+        <label class="field"><span>Имя</span><input id="aName" maxlength="60" required></label>
+        <label class="field"><span>Телефон</span><input id="aPhone" type="tel" required></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>Специализация</span><select id="aCat"></select></label>
+        <label class="field"><span>Тариф</span><select id="aPlan"><option>Старт</option><option selected>Про</option><option>Бизнес</option></select></label>
+      </div>
+      <label class="field"><span>Опыт и услуги</span><textarea id="aAbout" maxlength="500" placeholder="Стаж, какие работы делаете, район выезда"></textarea></label>
+      <div id="aMsg" class="msg" hidden></div>
+      <button class="btn" id="aSubmit" type="submit">Отправить анкету</button>
+    </form>
+  </div>
+</section>
+
+<!-- ADMIN -->
+<section class="view" id="v-admin" hidden>
+  <div class="head"><div><h2>Кабинет владельца</h2><p class="muted">Видно только вам и редакторам: записи с контактами, анкеты мастеров, модерация заявок.</p></div></div>
+  <div class="stats">
+    <div class="stat"><span class="label">Заявок на доске</span><b class="mono" id="sJobs">0</b></div>
+    <div class="stat"><span class="label">Выделенных</span><b class="mono" id="sHl">0</b></div>
+    <div class="stat"><span class="label">Записей к мастерам</span><b class="mono" id="sBook">0</b></div>
+    <div class="stat"><span class="label">Анкет мастеров</span><b class="mono" id="sApp">0</b></div>
+  </div>
+  <div class="split">
+    <div style="display:grid;gap:10px"><h3>Записи клиентов</h3><div class="list" id="admBook"><p class="note">Записей пока нет. Они появятся, когда клиенты выберут время в «Онлайн-записи».</p></div></div>
+    <div style="display:grid;gap:10px"><h3>Анкеты мастеров</h3><div class="list" id="admApp"><p class="note">Анкет пока нет. Мастера отправляют их в разделе «Тарифы».</p></div></div>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <span>Мастерок · сервис для ремонта · цены ориентировочные, в сомах</span>
+  <details id="adminLogin"><summary>Вход для владельца</summary>
+    <form id="adminForm" class="toolbar" style="margin-top:8px">
+      <input id="adminPass" type="password" placeholder="Пароль" autocomplete="current-password" style="max-width:180px">
+      <button class="btn sm" type="submit">Войти</button>
+    </form>
+    <div id="adminErr" class="msg" hidden></div>
+  </details>
+  <button type="button" class="btn ghost sm" id="adminOut" hidden>Выйти из кабинета</button>
+</div></footer>
+<script src="app.js"></script>
+</body>
+</html>
